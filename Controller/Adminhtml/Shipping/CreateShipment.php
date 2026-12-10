@@ -32,6 +32,8 @@ use Magento\Sales\Model\ResourceModel\Order\Shipment\CollectionFactory as Shipme
 
 class CreateShipment extends Action
 {
+    const ADMIN_RESOURCE = 'Magento_Sales::shipment';
+
     /**
      * @var Filter
      */

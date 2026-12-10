@@ -37,6 +37,8 @@ use Magento\Ui\Component\MassAction\Filter;
 
 class CheckShipment extends Action
 {
+    const ADMIN_RESOURCE = 'Magento_Sales::ship';
+
     /**
      * @var Filter
      */

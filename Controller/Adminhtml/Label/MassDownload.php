@@ -16,6 +16,8 @@ use Magento\Ui\Component\MassAction\Filter;
 
 class MassDownload extends Action
 {
+    const ADMIN_RESOURCE = 'DpdConnect_Shipping::label_menu';
+
     /**
      * @var ShipmentLabelCollectionFactory
      */

@@ -35,6 +35,8 @@ use DpdConnect\Shipping\Model\ShipmentLabelFactory;
 
 class PrintReturnLabel extends \Magento\Backend\App\Action
 {
+    const ADMIN_RESOURCE = 'DpdConnect_Shipping::label_menu';
+
     /**
      * @var \Magento\Ui\Component\MassAction\Filter
      */

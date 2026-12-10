@@ -69,12 +69,20 @@ class BatchManager
         return $batch;
     }
 
-    public function createNewJob($batch, $jobId)
+    public function createNewJob($batch, $jobId, $order = null, $shipment = null)
     {
         $job = $this->batchJobFactory->create();
         $job->setBatchId($batch->getEntityId());
         $job->setJobId($jobId);
         $job->setStatus(self::STATUS_QUEUED);
+        if (null !== $order) {
+            $job->setOrderId($order->getEntityId());
+            $job->setOrderIncrementId($order->getIncrementId());
+        }
+        if (null !== $shipment) {
+            $job->setShipmentId($shipment->getEntityId());
+            $job->setShipmentIncrementId($shipment->getIncrementId());
+        }
         $job->getResource()->save($job);
         return $job;
     }
@@ -88,7 +96,7 @@ class BatchManager
         $collection = $this->batchJobCollectionFactory->create();
         $collection->addFieldToFilter('job_id', $jobId);
         $batchJob = $collection->getFirstItem();
-        if ($batchJob->getEntityId() === 0) {
+        if (!$batchJob->getId()) {
             return null;
         }
         return $batchJob;

@@ -2,11 +2,34 @@
 
 namespace DpdConnect\Shipping\Helper;
 
+use Magento\Framework\App\Cache\TypeListInterface;
 use Magento\Framework\App\Config\ScopeConfigInterface;
+use Magento\Framework\App\Config\Storage\WriterInterface;
 use Magento\Framework\App\Helper\AbstractHelper;
+use Magento\Framework\App\Helper\Context;
 
 class DpdSettings extends AbstractHelper
 {
+    /**
+     * @var WriterInterface
+     */
+    private $configWriter;
+
+    /**
+     * @var TypeListInterface
+     */
+    private $cacheTypeList;
+
+    public function __construct(
+        Context $context,
+        WriterInterface $configWriter,
+        TypeListInterface $cacheTypeList
+    ) {
+        parent::__construct($context);
+        $this->configWriter = $configWriter;
+        $this->cacheTypeList = $cacheTypeList;
+    }
+
     const ACCOUNT_USERNAME = 'dpdshipping/account_settings/username';
     const ACCOUNT_PASSWORD = 'dpdshipping/account_settings/password';
     const ACCOUNT_DEPOT = 'dpdshipping/account_settings/depot';
@@ -53,6 +76,7 @@ class DpdSettings extends AbstractHelper
     const API_ENDPOINT = 'dpdshipping/api/endpoint';
     const API_ASYNC_ENABLED = 'dpdshipping/api/async_enabled';
     const API_ASYNC_THRESHOLD = 'dpdshipping/api/async_threshold';
+    const API_CALLBACK_TOKEN = 'dpdshipping/api/callback_token';
 
     const PARCELSHOP_MAPS_USE_DPD_KEY = 'carriers/dpdpickup/use_dpd_maps_key';
     const PARCELSHOP_MAPS_CLIENT_KEY = 'carriers/dpdpickup/google_maps_api_client';
@@ -127,6 +151,39 @@ class DpdSettings extends AbstractHelper
     public function getCarrierTitle($carrierCode, $scopeType = ScopeConfigInterface::SCOPE_TYPE_DEFAULT, $scopeCode = null)
     {
         return $this->scopeConfig->getValue('carriers/' . $carrierCode . '/title', $scopeType, $scopeCode);
+    }
+
+    /**
+     * Shared secret embedded in the async callback URL we hand to DPD.
+     *
+     * Only call this from the sending side (building the callback URL). It
+     * creates the secret on first use, so calling it from the callback itself
+     * would let an anonymous request rotate the secret.
+     *
+     * @return string
+     */
+    public function getCallbackToken(): string
+    {
+        $token = $this->getValue(self::API_CALLBACK_TOKEN);
+        if (empty($token)) {
+            $token = bin2hex(random_bytes(32));
+            $this->configWriter->save(self::API_CALLBACK_TOKEN, $token);
+            $this->cacheTypeList->cleanType('config');
+        }
+
+        return $token;
+    }
+
+    /**
+     * Read-only lookup of the stored callback token, used to verify an
+     * incoming callback. Never generates one: an empty result must mean the
+     * callback is rejected, not that a secret gets created on the spot.
+     *
+     * @return string|null
+     */
+    public function getStoredCallbackToken(): ?string
+    {
+        return $this->getValue(self::API_CALLBACK_TOKEN);
     }
 
     /**

@@ -34,6 +34,8 @@ use DpdConnect\Shipping\Model\ResourceModel\ShipmentLabel\CollectionFactory as S
 
 class MassDownload extends Action
 {
+    const ADMIN_RESOURCE = 'Magento_Sales::shipment';
+
     /**
      * @var Filter
      */

@@ -8,6 +8,8 @@ use Magento\Framework\View\Result\PageFactory;
 
 class Index extends Action
 {
+    const ADMIN_RESOURCE = 'DpdConnect_Shipping::batch_menu';
+
     /**
      * @var PageFactory
      */

@@ -35,6 +35,8 @@ use DpdConnect\Shipping\Helper\Services\ShipmentLabelService;
 
 class PrintShippingList extends \Magento\Backend\App\Action
 {
+    const ADMIN_RESOURCE = 'DpdConnect_Shipping::label_menu';
+
     /**
      * @var \Magento\Ui\Component\MassAction\Filter
      */

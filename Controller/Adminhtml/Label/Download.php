@@ -13,6 +13,8 @@ use Magento\Framework\Filesystem\Io\File;
 
 class Download extends Action
 {
+    const ADMIN_RESOURCE = 'DpdConnect_Shipping::label_menu';
+
     /**
      * @var ShipmentLabelFactory
      */

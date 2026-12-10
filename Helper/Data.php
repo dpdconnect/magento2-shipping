@@ -208,12 +208,20 @@ class Data extends AbstractHelper
     public function generateShippingLabelAsync(array $orders)
     {
         $includeReturnLabel = $this->dpdSettings->isSetFlag(DpdSettings::ADVANCED_INCLUDE_RETURN_LABEL);
-        $jobs = $this->shipmentLabel->generateLabelAsync($orders, $includeReturnLabel);
+        $result = $this->shipmentLabel->generateLabelAsync($orders, $includeReturnLabel);
+        $jobs = $result['jobs'];
+        $shipmentPairs = $result['shipments'];
 
         $batch = $this->batchManager->createNewBatch();
 
-        foreach ($jobs as $job) {
-            $this->batchManager->createNewJob($batch, $job['jobid']);
+        foreach ($jobs as $index => $job) {
+            $pair = $shipmentPairs[$index] ?? null;
+            $this->batchManager->createNewJob(
+                $batch,
+                $job['jobid'],
+                $pair['order'] ?? null,
+                $pair['shipment'] ?? null
+            );
         }
 
         return $jobs;

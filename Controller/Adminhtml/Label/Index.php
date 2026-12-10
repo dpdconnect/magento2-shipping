@@ -10,6 +10,8 @@ use Magento\Framework\View\Result\PageFactory;
 
 class Index extends Action
 {
+    const ADMIN_RESOURCE = 'DpdConnect_Shipping::label_menu';
+
     /**
      * @var PageFactory
      */

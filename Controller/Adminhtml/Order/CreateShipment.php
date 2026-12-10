@@ -37,6 +37,8 @@ use Magento\Ui\Component\MassAction\Filter;
 
 class CreateShipment extends Action
 {
+    const ADMIN_RESOURCE = 'Magento_Sales::ship';
+
     /**
      * @var Filter
      */

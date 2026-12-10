@@ -249,6 +249,7 @@ class ShipmentLabelService extends AbstractHelper
     public function generateLabelAsync(array $orders, $includeReturn)
     {
         $shipmentData = [];
+        $shipmentPairs = [];
         foreach ($orders as $order) {
             $shipmentRows = $order->getData(Constants::ORDER_EXTRA_SHIPPING_DATA);
             foreach ($shipmentRows as $shipmentRow) {
@@ -256,8 +257,10 @@ class ShipmentLabelService extends AbstractHelper
                 $shipment = $this->shipmentManager->createShipment($order, $shipmentRow);
 
                 $shipmentData[] = $this->orderConvertService->convert($order, $shipment, false, 1);
+                $shipmentPairs[] = ['order' => $order, 'shipment' => $shipment];
                 if ($includeReturn) {
                     $shipmentData[] = $this->orderConvertService->convert($order, $shipment, $includeReturn, 1);
+                    $shipmentPairs[] = ['order' => $order, 'shipment' => $shipment];
                 }
             }
         }
@@ -265,7 +268,7 @@ class ShipmentLabelService extends AbstractHelper
         $result = $this->createShipmentAsync($shipmentData);
         $responseData = $result->getContent();
 
-        return $responseData;
+        return ['jobs' => $responseData, 'shipments' => $shipmentPairs];
     }
 
     public function getLabel($parcelNumber)
@@ -279,6 +282,7 @@ class ShipmentLabelService extends AbstractHelper
         $dpdClient = $this->dpdClient->authenticate();
 
         $callbackUrl = $this->urlHelper->getUrl('rest/default/V1/dpd-shipping/callback', ['_nosid' => true]);
+        $callbackUrl .= (strpos($callbackUrl, '?') === false ? '?' : '&') . 'token=' . $this->dpdSettings->getCallbackToken();
 
         $request = [
             'callbackURI' => $callbackUrl,
