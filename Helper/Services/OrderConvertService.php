@@ -200,6 +200,26 @@ class OrderConvertService extends AbstractHelper
     }
 
     /**
+     * Converts the weight of a package from the "Create Packages" window to the unit DPD expects,
+     * the same unit getOrderWeight() returns (kilograms multiplied by 100).
+     *
+     * @param array $package
+     * @return int
+     */
+    public function getPackageWeight(array $package): int
+    {
+        $weight = floatval($package['weight'] ?? $package['params']['weight'] ?? 0);
+        $unit = $package['weight_units'] ?? $package['params']['weight_units'] ?? 'KILOGRAM';
+
+        if ($unit === 'POUND') {
+            $weight = $weight * 0.45359237;
+        }
+
+        // Weight is in KG so multiply with 100
+        return (int) round($weight * 100, 0);
+    }
+
+    /**
      * @param Order $order
      * @param Order\Shipment|null $shipment
      * @param $packages
@@ -210,13 +230,6 @@ class OrderConvertService extends AbstractHelper
     {
         $parcels = [];
         foreach ($packages as $package) {
-            $weight = floatval($package['weight'] ?? $package['params']['weight'] ?? 0);
-            $unit = $package['weight_units'] ?? $package['params']['weight_units'] ?? 'KILOGRAM';
-
-            if ($unit === 'POUND') {
-                $weight = $weight * 0.45359237;
-            }
-
             $volume = empty($package['params']['package_type'])
                 ? $this->dpdSettings->getDefaultPackageType()
                 : $package['params']['package_type'];
@@ -228,7 +241,7 @@ class OrderConvertService extends AbstractHelper
                     $order->getDpdParcelshopId() ?? '',
                     $shipment->getEntityId(),
                 ],
-                'weight' => (int)$weight,
+                'weight' => $this->getPackageWeight($package),
                 'volume' => (string)$volume,
             ];
 
